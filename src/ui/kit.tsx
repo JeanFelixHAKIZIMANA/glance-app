@@ -1,18 +1,24 @@
 import { ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextProps, View, ViewStyle } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect, Text as SvgText } from 'react-native-svg';
 import { Cell, norm, SkillId } from '@/engine';
 import { useColors } from './theme';
 
 export const svgFont = Platform.OS === 'web' ? 'system-ui, -apple-system, sans-serif' : undefined;
 
-export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
-  const c = useColors();
+/**
+ * Every screen draws edge to edge, so content must stay clear of the status bar, notch / Dynamic Island,
+ * camera cut-outs and the home indicator or Android gesture bar. Tab screens get their bottom inset from the
+ * tab bar; full-screen routes (play, results) pass `bottom` so their last button isn't under the gesture bar.
+ */
+export function Screen({ children, scroll = true, bottom = false }: { children: ReactNode; scroll?: boolean; bottom?: boolean }) {
+  const c = useColors(), insets = useSafeAreaInsets();
+  const pad = { paddingBottom: 32 + (bottom ? insets.bottom : 0) };
   const inner = <View style={s.col}>{children}</View>;
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.bg }}>
-      {scroll ? <ScrollView contentContainerStyle={s.scroll}>{inner}</ScrollView> : <View style={s.scroll}>{inner}</View>}
+    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.bg }}>
+      {scroll ? <ScrollView contentContainerStyle={[s.scroll, pad]}>{inner}</ScrollView> : <View style={[s.scroll, pad]}>{inner}</View>}
     </SafeAreaView>
   );
 }
@@ -82,7 +88,7 @@ export function Glyph({ id, size = 34, dim }: { id: SkillId; size?: number; dim?
 }
 
 export const s = StyleSheet.create({
-  scroll: { flexGrow: 1, alignItems: 'center', paddingBottom: 32 },
+  scroll: { flexGrow: 1, alignItems: 'center' },
   col: { width: '100%', maxWidth: 480, paddingHorizontal: 18, paddingTop: 12, gap: 14 },
   h1: { fontSize: 32, lineHeight: 34, fontWeight: '800' },
   h2: { fontSize: 44, lineHeight: 46, fontWeight: '800' },

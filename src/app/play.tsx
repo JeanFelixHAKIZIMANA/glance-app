@@ -39,7 +39,7 @@ export default function Play() {
 
   const label = mode === 'drill' ? 'Skill drill' : mode === 'practice' ? 'Practice' : mode === 'archive' ? toDate(day).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }) : `Set #${setNo(day)}`;
   return (
-    <Screen>
+    <Screen bottom>
       <View style={[s.row, { justifyContent: 'space-between' }]}>
         <T v="mut">{label}</T>
         <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={12}><T style={{ color: c.acc, fontWeight: '600' }}>Quit</T></Pressable>

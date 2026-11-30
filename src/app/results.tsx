@@ -69,7 +69,7 @@ function DrillResults({ res }: { res: Answer[] }) {
   const c = useColors(), id = res[0][0], w = useWorld(today()), ws = w.skill[id], ok = res.filter(r => r[1]).length;
   const accY = Math.round((ok / res.length) * 100), accW = Math.round(ws.acc * 100), ms = avgMs(res), d = ms == null ? null : ws.ms - ms;
   return (
-    <Screen>
+    <Screen bottom>
       <T v="mut">Skill drill · {SKILLS[id].skill}</T>
       <T v="big">{ok}<T v="h1" style={{ color: c.mut }}> / {res.length}</T></T>
       <T v="h1" style={{ fontSize: 22, lineHeight: 26 }}>{accY >= accW ? 'More accurate than the average player.' : `Room to grow: the average player gets ${accW}%.`}</T>
@@ -118,7 +118,7 @@ function SetResults({ mode, day, rec }: { mode: Mode; day: DayKey; rec: { score:
   };
   const tomorrow = pickTasks(addDays(today(), 1));
   return (
-    <Screen>
+    <Screen bottom>
       <View style={[s.row, { justifyContent: 'space-between' }]}>
         <T v="mut">{mode === 'practice' ? 'Practice set' : `Set #${setNo(day)}${mode === 'archive' ? ' · from the archive' : ''}`}</T>
         {pb && <T style={{ color: c.acc, fontWeight: '800' }}>New personal best</T>}

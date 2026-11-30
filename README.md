@@ -40,7 +40,15 @@ Already live: migration applied, `submit-score` deployed (JWT check off; the fun
 3. `supabase secrets set IP_SALT=<random string>` and `supabase functions deploy submit-score`.
 4. Put the project URL and anon key in `.env.local` (and in EAS environment variables for builds).
 
-How scoring stays honest: the server recomputes every score from the raw answers, checks the day's skills match, rejects impossible times (<150 ms), accepts one score per device per day (retries are safe), rate-limits per IP, and only accepts dates within a day of server UTC time. Clients can read `day_stats`, never raw scores.
+### Accounts
+
+Every player gets a silent guest account on first launch (Supabase anonymous sign-in), so scores sync from day one. Settings and the results page (after a 3-day streak) offer "Continue with Google / Apple", which links that login to the guest account and keeps its history. Signing in on a new phone pulls history back and uploads any days the server lacks (`sync()` in `src/lib/api.ts`, merge rule in `mergeHistory()`). "Delete account" erases the user and all their scores.
+
+Dashboard setup (one time, Authentication section):
+- Sign In / Providers: enable **anonymous sign-ins** and **manual linking**; configure **Google** and **Apple** (client IDs from Google Cloud and Apple Developer).
+- URL Configuration → Redirect URLs: add `glance://auth` and the web app's origin.
+
+How scoring stays honest: the server recomputes every score from the raw answers, checks the day's skills match, rejects impossible times (<150 ms), accepts one score per player per day (retries are safe), requires a signed-in player, rate-limits per IP, and only accepts dates within a day of server UTC time. Clients can read `day_stats`, never raw scores.
 
 ## Build and ship
 
@@ -54,6 +62,7 @@ npx eas-cli@latest submit
 
 - Notifications (8:00 reminder, 9 PM streak alert): switches save, scheduling not wired yet.
 - Purchases and ads are simulated; wire RevenueCat + AdMob.
-- Players are anonymous device ids; add Supabase anonymous auth or Sign in with Apple before prizes or cross-device sync.
+- Drills aren't synced yet (daily and archive sets are).
+- Sign in with Apple tokens aren't revoked on account deletion yet (needed before App Store submission).
 - Home-screen widgets (SwiftUI on iOS, Glance/Jetpack on Android).
 - Past days on the 7-day chart use sample world means.

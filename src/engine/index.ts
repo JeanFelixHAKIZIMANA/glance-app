@@ -98,6 +98,11 @@ export type History = Record<DayKey, SetRecord>;
 export const pts = (r: Answer) => (r[1] ? 70 + Math.round(30 * Math.max(0, 1 - r[2] / 5000)) : 0);
 export const scoreOf = (res: Answer[]) => res.reduce((s, r) => s + pts(r), 0);
 
+/** Server rows are the first accepted play of each day, so they win; local-only days still need uploading. */
+export function mergeHistory(local: History, remote: History) {
+  return { merged: { ...local, ...remote }, toUpload: Object.keys(local).filter(d => !remote[d]) };
+}
+
 export function streak(h: History, now = today()) {
   let n = 0, k = now; const on = (d: DayKey) => !!h[d] && !h[d].late;
   if (!on(k)) k = addDays(k, -1);

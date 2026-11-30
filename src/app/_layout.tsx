@@ -3,14 +3,14 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
-import { flushPending } from '@/lib/api';
+import { sync } from '@/lib/api';
 import { loadStore, useStore } from '@/lib/store';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   const scheme = useColorScheme(), { ready } = useStore();
-  useEffect(() => { loadStore().then(() => { SplashScreen.hideAsync().catch(() => {}); flushPending(); }); }, []);
+  useEffect(() => { loadStore().then(() => { SplashScreen.hideAsync().catch(() => {}); sync(); }); }, []);
   if (!ready) return null;
   return (
     <ThemeProvider value={scheme === 'dark' ? DarkTheme : DefaultTheme}>

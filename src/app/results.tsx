@@ -6,6 +6,7 @@ import { addDays, Answer, DayKey, MAX, Mode, percentile, pickTasks, POOL, profil
 import { useWorld } from '@/lib/api';
 import { play } from '@/lib/nav';
 import { useStore } from '@/lib/store';
+import { SaveProgress } from '@/ui/Account';
 import { Histogram, Legend, Meter, Radar, WeekLine } from '@/ui/charts';
 import { Btn, Card, Glyph, Ring, s, Screen, T } from '@/ui/kit';
 import { useColors } from '@/ui/theme';
@@ -103,7 +104,7 @@ export default function Results() {
 }
 
 function SetResults({ mode, day, rec }: { mode: Mode; day: DayKey; rec: { score: number; res: Answer[]; tasks: SkillId[] } }) {
-  const c = useColors(), { history } = useStore(), w = useWorld(day), shown = useCountUp(rec.score), clock = useCountdown();
+  const c = useColors(), { history, account } = useStore(), w = useWorld(day), shown = useCountUp(rec.score), clock = useCountdown();
   const pct = percentile(rec.score, w), tier = tierOf(pct), st = streak(history), right = rec.res.filter(r => r[1]).length;
   const others = Object.keys(history).filter(d => d !== day).map(d => history[d].score), pb = mode !== 'practice' && others.length > 0 && rec.score > Math.max(...others);
   const days = Array.from({ length: 7 }, (_, i) => addDays(today(), i - 6));
@@ -155,6 +156,8 @@ function SetResults({ mode, day, rec }: { mode: Mode; day: DayKey; rec: { score:
           <View style={s.row}><View style={[s.row, { gap: 6 }]}>{tomorrow.map(id => <Glyph key={id} id={id} size={24} dim />)}</View><T v="mut" style={{ flex: 1 }}>{tomorrow.map(id => SKILLS[id].short).join(' · ')}</T></View>
         </Card>
       )}
+
+      {account?.anonymous && st >= 3 && <Card><SaveProgress title={`Protect your ${st}-day streak`} body="It only lives on this phone right now. Sign in to keep it safe if you change or reset your phone." /></Card>}
 
       <Profile w={w} extra={mode === 'practice' ? rec.res : []} />
 

@@ -19,6 +19,7 @@
   ],
   "exclude": [
     "node_modules",
-    "supabase/functions/submit-score/index.ts"
+    "supabase/functions/*/index.ts",
+    "supabase/functions/_shared"
   ]
 }

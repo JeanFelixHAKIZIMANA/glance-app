@@ -21,7 +21,7 @@ export default function Play() {
   function finish(all: Answer[]) {
     const rec = { score: scoreOf(all), res: all, tasks: set.tasks, late: mode === 'archive' }, st = getState();
     if ((mode === 'today' || mode === 'archive') && !st.history[day]) setState({ history: { ...st.history, [day]: rec } });
-    if (mode === 'today') submit({ day, tasks: set.tasks, res: all }); // only same-day plays feed the global curve
+    if (mode === 'today' || mode === 'archive') submit({ day, tasks: set.tasks, res: all, late: mode === 'archive' }); // archive plays sync but don't shape the global curve
     if (mode === 'drill') setState({ drills: [...st.drills, all].slice(-300) });
     setState({ last: { rec, day, mode } });
     showResults(mode, day, true);

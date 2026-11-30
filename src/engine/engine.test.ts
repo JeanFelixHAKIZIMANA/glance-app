@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, bestStreak, buildSet, genRound, hash, History, keyOf, mkRng, pickTasks, POOL, rotKeys, scoreOf, streak } from './index';
+import { addDays, bestStreak, mergeHistory, buildSet, genRound, hash, History, keyOf, mkRng, pickTasks, POOL, rotKeys, scoreOf, streak } from './index';
 
 describe('puzzles', () => {
   it('every generated round has exactly one right answer', () => {
@@ -48,6 +48,15 @@ describe('puzzles', () => {
     for (let d = 0; d < 30; d++) pickTasks(addDays('2026-11-01', d)).forEach(t => seen.add(t));
     expect([...seen].sort()).toEqual([...POOL].sort());
     expect(hash('a')).not.toBe(hash('b'));
+  });
+});
+
+describe('sync', () => {
+  it('server copy wins on clashes; local-only days are queued for upload', () => {
+    const r = (score: number) => ({ score, res: [], tasks: [], late: false });
+    const { merged, toUpload } = mergeHistory({ '2026-11-24': r(500), '2026-11-25': r(600) }, { '2026-11-25': r(900), '2026-11-26': r(700) });
+    expect(merged).toEqual({ '2026-11-24': r(500), '2026-11-25': r(900), '2026-11-26': r(700) });
+    expect(toUpload).toEqual(['2026-11-24']);
   });
 });
 

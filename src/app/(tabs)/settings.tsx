@@ -2,6 +2,7 @@ import Constants from 'expo-constants';
 import { useState } from 'react';
 import { Pressable, Switch, View } from 'react-native';
 import { getState, Prefs, setState, useStore } from '@/lib/store';
+import { AccountCard } from '@/ui/Account';
 import { Btn, Card, s, Screen, T } from '@/ui/kit';
 import { useColors } from '@/ui/theme';
 
@@ -21,8 +22,8 @@ export default function Settings() {
         <Row title="New set reminder" sub="Every morning at 8:00" right={sw('am')} />
         <Row title="Streak-at-risk alert" sub="9 PM, only if today is unplayed" right={sw('pm')} />
       </Card>
-      <T v="small">General</T>
-      <Card><Row title="Leaderboard" sub="Live once the score server is connected" right={<T v="mut">{process.env.EXPO_PUBLIC_SUPABASE_URL ? 'Connected' : 'Offline'}</T>} /></Card>
+      <T v="small">Account</T>
+      <AccountCard />
       <T v="small">Purchases</T>
       <Card>
         <Row title="Glance Lifetime" sub="Full archive, no ads" right={prefs.unlocked ? <T style={{ color: c.ok, fontWeight: '600' }}>Owned</T> : <Btn small kind="pri" label="Unlock" onPress={() => set({ unlocked: true })} />} />

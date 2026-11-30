@@ -6,12 +6,11 @@ const mkRng = (a: number) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul
 export const pickTasks = (seed: string) => { const r = mkRng(hash('pick' + seed)), a: string[] = [...POOL]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, 3); };
 export const pts = (r: [string, number, number]) => (r[1] ? 70 + Math.round(30 * Math.max(0, 1 - r[2] / 5000)) : 0);
 
-/** Returns an error string, or null when the submission is plausible. */
-export function validate(day: unknown, deviceId: unknown, res: unknown, nowUtc = new Date()): string | null {
+/** Returns an error string, or null when the submission is plausible. Days from 15 days ago (archive window, offline sync) to tomorrow (UTC+14). */
+export function validate(day: unknown, res: unknown, nowUtc = new Date()): string | null {
   if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return 'bad day';
-  if (typeof deviceId !== 'string' || !/^[0-9a-f-]{36}$/i.test(deviceId)) return 'bad device';
   const dayMs = Date.parse(day + 'T00:00:00Z'), today = Date.UTC(nowUtc.getUTCFullYear(), nowUtc.getUTCMonth(), nowUtc.getUTCDate());
-  if (!(Math.abs(dayMs - today) <= 864e5)) return 'day out of range'; // local dates span UTC-12..UTC+14
+  if (!(dayMs <= today + 864e5 && dayMs >= today - 15 * 864e5)) return 'day out of range';
   const tasks = pickTasks(day);
   if (!Array.isArray(res) || res.length !== 12) return 'need 12 answers';
   for (let i = 0; i < 12; i++) {

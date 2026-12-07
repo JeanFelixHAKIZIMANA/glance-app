@@ -50,6 +50,10 @@ Dashboard setup (one time, Authentication section):
 
 How scoring stays honest: the server recomputes every score from the raw answers, checks the day's skills match, rejects impossible times (<150 ms), accepts one score per player per day (retries are safe), requires a signed-in player, rate-limits per IP, and only accepts dates within a day of server UTC time. Clients can read `day_stats`, never raw scores.
 
+## Play on the web
+
+Live at https://glance-app-lime.vercel.app. Vercel builds every push to `main` using `vercel.json` (static Expo web export, all routes served by `index.html`).
+
 ## Build and ship
 
 ```bash
